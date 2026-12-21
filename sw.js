@@ -1,7 +1,7 @@
 // Training app service worker: network first for the app files, cached copy when offline.
 // Supabase requests are never cached. Bump VERSION when you upload new files.
-const VERSION = 'v8';
-const FILES = ['./', './index.html', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const VERSION = 'v10';
+const FILES = ['./', './index.html', './plan.json', './manifest.json', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
