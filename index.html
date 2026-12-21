@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#111416">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Training">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -31,7 +31,7 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* device: full screen on a phone, a simulated iPhone 13 mini (375 x 812) on wider screens */
-.device{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--xb,0px));height:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.device{position:fixed;top:0;left:0;right:0;bottom:0;height:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .island{display:none}
 @media(min-width:520px){
@@ -910,16 +910,6 @@ fetch('plan.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(usePlan).
 render();route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
-</script>
-<script>
-(function(){function fx(){var st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
-var pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)';document.body.appendChild(pr);var top=pr.offsetHeight;pr.remove();
-var sh=innerWidth<innerHeight?screen.height:screen.width,d=st?Math.round(sh-innerHeight-top):0;if(d<0||d>120)d=0;
-document.documentElement.style.setProperty('--xb',d+'px');setTimeout(function(){var g=document.getElementById('dbgv')||document.body.appendChild(Object.assign(document.createElement('div'),{id:'dbgv'}));
-g.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 4px);right:8px;z-index:99;font:11px monospace;color:#9aa;background:rgba(0,0,0,.6);padding:3px 6px;border-radius:6px;pointer-events:none';
-var pb=document.createElement('div');pb.style.cssText='position:absolute;visibility:hidden;padding-top:env(safe-area-inset-bottom)';document.body.appendChild(pb);var bot=pb.offsetHeight;pb.remove();
-var dv=document.querySelector('.device').getBoundingClientRect(),tb=document.querySelector('.tabbar').getBoundingClientRect();
-g.textContent='s'+screen.height+' i'+innerHeight+' v'+Math.round(visualViewport?visualViewport.height:0)+' t'+top+' b'+bot+' d'+d+' dv'+Math.round(dv.bottom)+' tb'+Math.round(tb.bottom)},800)}fx();addEventListener('resize',fx);addEventListener('orientationchange',function(){setTimeout(fx,300)})})();
 </script>
 </body>
 </html>
