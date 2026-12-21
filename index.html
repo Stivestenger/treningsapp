@@ -897,7 +897,7 @@ $('fLogin').addEventListener('submit',async e=>{
   const{error}=await sb.auth.signInWithPassword({email:$('lEmail').value.trim(),password:$('lPass').value});
   $('lBtn').disabled=false;if(error)$('lErr').textContent='Feil e-post eller passord.';
 });
-$('signOut').onclick=()=>sb.auth.signOut();
+if($('signOut'))$('signOut').onclick=()=>sb.auth.signOut();
 sb.auth.onAuthStateChange((ev,session)=>{
   const was=authed;authed=!!session;route();
   if(authed&&!was){$('lPass').value='';loadAll()}
