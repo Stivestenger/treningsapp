@@ -31,7 +31,7 @@ button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 14px
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* device: full screen on a phone, a simulated iPhone 13 mini (375 x 812) on wider screens */
-.device{position:fixed;inset:0;height:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.device{position:fixed;top:0;left:0;right:0;bottom:calc(-1 * var(--xb,0px));height:auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
 .screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .island{display:none}
 @media(min-width:520px){
@@ -910,6 +910,11 @@ fetch('plan.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(usePlan).
 render();route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+</script>
+<script>
+(function(){function fx(){var st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
+var sh=innerWidth<innerHeight?screen.height:screen.width,d=st?Math.round(sh-innerHeight):0;if(d<0||d>120)d=0;
+document.documentElement.style.setProperty('--xb',d+'px')}fx();addEventListener('resize',fx);addEventListener('orientationchange',function(){setTimeout(fx,300)})})();
 </script>
 </body>
 </html>
