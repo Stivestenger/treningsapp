@@ -180,6 +180,7 @@ input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:
 <div class="island"></div>
 <div class="screen" id="screen">
 <header><h1 id="hTitle">Training week</h1><p id="hSub">Running and strength, day by day</p></header>
+<div class="pad" id="msg"></div>
 
 <section id="vLogin" hidden>
   <form class="login" id="fLogin">
@@ -202,7 +203,6 @@ input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:
     <button id="next" aria-label="Next week">›</button>
   </div>
   <div class="pad">
-    <div id="msg"></div>
     <div class="days" id="days"></div>
   </div>
 </section>
@@ -698,7 +698,7 @@ async function loadAll(){
     acts=a.map(toA);sess=s.map(toS);
     G=g&&g.data&&Array.isArray(g.data.acts)?{...g.data,syncedAt:g.data.syncedAt||g.synced_at}:null;
     ready=true;showMsg('');render();renderGarmin();
-  }catch(e){showMsg('Could not load your data. Check your connection and try again.')}
+  }catch(e){showMsg('Could not load your data: '+(e&&e.message||e)+'. Adding sessions is disabled until this is fixed.')}
   finally{loading=false}
 }
 $('fLogin').addEventListener('submit',async e=>{
