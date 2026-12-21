@@ -913,7 +913,8 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 </script>
 <script>
 (function(){function fx(){var st=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone;
-var sh=innerWidth<innerHeight?screen.height:screen.width,d=st?Math.round(sh-innerHeight):0;if(d<0||d>120)d=0;
+var pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)';document.body.appendChild(pr);var top=pr.offsetHeight;pr.remove();
+var sh=innerWidth<innerHeight?screen.height:screen.width,d=st?Math.round(sh-innerHeight-top):0;if(d<0||d>120)d=0;
 document.documentElement.style.setProperty('--xb',d+'px')}fx();addEventListener('resize',fx);addEventListener('orientationchange',function(){setTimeout(fx,300)})})();
 </script>
 </body>
