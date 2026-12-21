@@ -886,7 +886,8 @@ async function loadAll(){
     if(a.some(x=>x.id==='st-a'&&/Placeholder/.test(x.note||''))&&!a.some(x=>x.id==='st-kb')){
       try{await ok(sb.from('activities').insert(PRESETS.filter(p=>p.id==='st-kb')));await ok(sb.from('activities').delete().in('id',['st-a','st-b']));a=await ok(sb.from('activities').select('*'))}catch(e){}
     }
-    acts=a.map(toA);sess=s.map(toS);
+    acts=a.map(toA);const cp=s.find(x=>x.id==='coachplan');sess=s.filter(x=>x.id!=='coachplan').map(toS);
+    if(cp){try{usePlan(JSON.parse(cp.note))}catch(e){}}
     G=g&&g.data&&Array.isArray(g.data.acts)?{...g.data,syncedAt:g.data.syncedAt||g.synced_at}:null;
     ready=true;showMsg('');render();renderGarmin();
   }catch(e){showMsg('Kunne ikke hente data: '+(e&&e.message||e)+'.')}
@@ -904,7 +905,8 @@ sb.auth.onAuthStateChange((ev,session)=>{
   if(!authed){acts=[];sess=[];G=null;ready=false}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authed)loadAll()});
-fetch('plan.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.sessions)){PLAN=d;render()}}).catch(()=>{});
+function usePlan(d){if(!d||!Array.isArray(d.sessions))return;if(PLAN&&PLAN.version&&String(d.version||'')<String(PLAN.version))return;PLAN=d;render()}
+fetch('plan.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(usePlan).catch(()=>{});
 render();route();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
