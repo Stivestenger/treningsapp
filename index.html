@@ -623,9 +623,9 @@ const EX=[
  {k:'triceps',n:'Tricepsekstensjon',cue:'Hold kettlebellen over hodet i hornene. Senk den bak hodet med albuene pekende opp, og press opp igjen.',
   a:{h:[50,10],s:[50,21],hip:[50,55],k:[51,75],f:[50,95],e:[56,-2],w:[42,8],kb:[37,13]},
   b:{h:[50,10],s:[50,21],hip:[50,55],k:[51,75],f:[50,95],e:[52,0],w:[52,-14],kb:[52,-20]}},
- {k:'pullover',n:'Pullover',cue:'Ligg på ryggen med kettlebellen over brystet og nesten strake armer. Senk den sakte bak hodet, og trekk den tilbake over brystet.',
-  a:{h:[18,84],s:[28,86],hip:[60,86],k:[74,70],f:[84,95],e:[29,70],w:[30,56],kb:[30,49]},
-  b:{h:[18,84],s:[28,86],hip:[60,86],k:[74,70],f:[84,95],e:[16,80],w:[6,84],kb:[1,86]}},
+ {k:'pullover',n:'Stående pullover',cue:'Stå med lett bøy i knærne og hold kettlebellen i hornene med nesten strake armer over og litt bak hodet. Stram magen og trekk den i en bue fram og ned til lårene, og før den kontrollert tilbake.',
+  a:{h:[50,10],s:[50,21],hip:[50,55],k:[52,75],f:[50,95],e:[46,6],w:[42,-8],kb:[40,-14]},
+  b:{h:[50,10],s:[50,21],hip:[50,55],k:[52,75],f:[50,95],e:[57,37],w:[61,52],kb:[62,59]}},
  {k:'halo',n:'Halo, annenhver retning',cue:'Hold kettlebellen opp-ned i hornene foran brystet. Før den i en sirkel rundt hodet, tett inntil nakken. Bytt retning hver repetisjon.',ring:1,
   a:{h:[50,10],s:[50,21],hip:[50,55],k:[51,75],f:[50,95],e:[57,38],w:[59,28],kb:[64,30]},
   b:{h:[50,10],s:[50,21],hip:[50,55],k:[51,75],f:[50,95],e:[60,10],w:[48,4],kb:[42,2]}},
@@ -634,12 +634,33 @@ const EX=[
   b:{h:[84,78],s:[75,83],hip:[44,86],k:[29,87],f:[14,88],e:[64,80],w:[74,94]}}
 ];
 function fig(p,ring){
-  const L=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
-  let g=`<line x1="0" y1="${G0}" x2="100" y2="${G0}" stroke="var(--line)" stroke-width="2"/>`;
-  g+=`<g stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none">${L(p.s,p.hip)}${L(p.hip,p.k)}${L(p.k,p.f)}${L([p.hip[0]+3,p.hip[1]],[p.k[0]+4,p.k[1]])}${L([p.k[0]+4,p.k[1]],[p.f[0]+4,p.f[1]])}${L(p.s,p.e)}${L(p.e,p.w)}${L(p.s,p.h)}</g>`;
-  if(ring)g+=`<ellipse cx="${p.h[0]}" cy="${p.h[1]}" rx="15" ry="6" fill="none" stroke="var(--k-short-int)" stroke-width="2" stroke-dasharray="4 3"/>`;
-  g+=`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="6.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="3"/>`;
-  if(p.kb)g+=`<path d="M${p.kb[0]-3.5} ${p.kb[1]-4}a3.5 3.5 0 0 1 7 0" fill="none" stroke="var(--k-strength)" stroke-width="2"/><circle cx="${p.kb[0]}" cy="${p.kb[1]+1}" r="5.5" fill="var(--k-strength)"/>`;
+  const f=n=>+n.toFixed(1);
+  const seg=(a,b,wa,wb,fill)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
+    return `<path d="M${f(a[0]+nx*wa)} ${f(a[1]+ny*wa)}L${f(b[0]+nx*wb)} ${f(b[1]+ny*wb)}L${f(b[0]-nx*wb)} ${f(b[1]-ny*wb)}L${f(a[0]-nx*wa)} ${f(a[1]-ny*wa)}Z" fill="${fill}"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="${wa}" fill="${fill}"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${wb}" fill="${fill}"/>`};
+  const lying=Math.abs(p.s[1]-p.hip[1])<8, plank=!p.kb&&p.w[1]>90, dir=lying?Math.sign(p.f[0]-p.hip[0])||1:(p.h[0]>=p.hip[0]-2)?1:-1, fl=plank?0:1;
+  const B='url(#exBody)',D='#7d838b';
+  let g=`<defs><linearGradient id="exBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6efe2"/><stop offset="1" stop-color="#c9c0b0"/></linearGradient>
+  <radialGradient id="exKb" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#d9b8ec"/><stop offset=".55" stop-color="#9a72b4"/><stop offset="1" stop-color="#4d3560"/></radialGradient></defs>`;
+  if(lying||plank)g+=`<rect x="-2" y="${G0-3}" width="104" height="3" rx="1.5" fill="#2a3a36"/>`;
+  g+=`<line x1="-4" y1="${G0+2.6}" x2="104" y2="${G0+2.6}" stroke="var(--line)" stroke-width="1.5"/>`;
+  g+=`<ellipse cx="${f((p.hip[0]+p.f[0])/2)}" cy="${G0+2.8}" rx="${lying?40:18}" ry="2.6" fill="#000" opacity=".35"/>`;
+  // far leg (darker, behind)
+  const o=[3*dir,0],hk=[p.hip[0]+o[0],p.hip[1]],kk=[p.k[0]+4*dir,p.k[1]],ff=[p.f[0]+4*dir,p.f[1]];
+  g+=seg(hk,kk,4.6,3.6,D)+seg(kk,ff,3.6,2.6,D)+(fl?seg(ff,[ff[0]+6*dir,ff[1]],2.4,2.2,D):'');
+  // near leg
+  g+=seg(p.hip,p.k,5,3.8,B)+seg(p.k,p.f,3.8,2.7,B)+(fl?seg(p.f,[p.f[0]+6.5*dir,p.f[1]],2.6,2.3,B):'');
+  // torso + neck + head
+  g+=seg(p.hip,p.s,6,7,B);
+  const nk=[p.s[0]+(p.h[0]-p.s[0])*.45,p.s[1]+(p.h[1]-p.s[1])*.45];
+  g+=seg(p.s,nk,2.8,2.6,B);
+  if(ring)g+=`<ellipse cx="${p.h[0]}" cy="${p.h[1]}" rx="16" ry="6" fill="none" stroke="var(--k-strength)" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+  g+=`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="6.6" fill="${B}"/>`;
+  // arm
+  g+=seg(p.s,p.e,3.6,2.9,B)+seg(p.e,p.w,2.9,2.2,B)+`<circle cx="${p.w[0]}" cy="${p.w[1]}" r="2.8" fill="${B}"/>`;
+  if(p.kb){const x=p.kb[0],y=p.kb[1];
+    g+=`<path d="M${f(x-4)} ${f(y-3.5)}C${f(x-4.5)} ${f(y-10)} ${f(x+4.5)} ${f(y-10)} ${f(x+4)} ${f(y-3.5)}" fill="none" stroke="#5b4170" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="${x}" cy="${f(y+1.5)}" r="6.4" fill="url(#exKb)"/><rect x="${f(x-4)}" y="${f(y+6.6)}" width="8" height="1.6" rx=".8" fill="#3e2b4d"/>`;
+    g+=`<circle cx="${p.w[0]}" cy="${p.w[1]}" r="2.8" fill="${B}"/>`}
   return g;
 }
 function exSvg(x){return `<div class="exfig"><svg viewBox="-4 -26 108 124" aria-hidden="true">${fig(x.a,x.ring)}</svg><span>→</span><svg viewBox="-4 -26 108 124" aria-hidden="true">${fig(x.b,x.ring)}</svg></div>`}
