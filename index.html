@@ -211,7 +211,7 @@ input,select,textarea{border:1.5px solid var(--line);border-radius:10px;padding:
 #dRun{width:min(375px,calc(100vw - 16px))}
 .rsheet{padding:14px;display:grid;gap:10px}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.rhead h2{font-size:24px}
-.rmap{height:320px;border-radius:12px;overflow:hidden;background:var(--card)}
+.pastbtn{display:block;width:100%;margin:0 0 10px;padding:8px;border-radius:10px;background:transparent;border:1px dashed var(--line);color:var(--mute);font-size:13px}.rmap{height:320px;border-radius:12px;overflow:hidden;background:var(--card)}
 .rmap svg{width:100%;height:100%}
 .s[data-sid]{cursor:pointer}
 .prog-list{margin:0;padding-left:22px;display:grid;gap:14px}
@@ -243,7 +243,7 @@ header h1:empty{display:none}header:has(h1:empty){padding-bottom:0}
 #sum .chart{margin-top:8px;padding:10px 12px 6px}#sum .chart h3{font-size:19px}#sum .chart p{font-size:12px;margin:0 0 2px}
 #dSess{--card:#e9e2d5;background:#EEE8DC;border:1px solid #cbc1ad}#dSess .fb,#dSess .exfig{border:1px solid #cbc1ad}
 .kst{margin:2px 0 4px}.kwk{font-size:12px;color:var(--mute)}.kgr{display:flex;gap:20px}.kgr small{display:block;color:var(--mute);font-size:12px;line-height:1.2}.kgr b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;color:var(--ink)}
-.ch{display:flex;justify-content:space-between;align-items:center;gap:8px}.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--bg)}.seg button{min-height:28px;padding:0 9px;border-radius:8px;font-size:13px;background:transparent;color:var(--mute)}.seg button[aria-pressed=true]{background:#cbc1ad;color:var(--ink)}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px}.seg{display:flex;gap:2px;padding:3px;border-radius:10px;background:var(--bg)}.seg button{min-height:28px;padding:0 9px;border-radius:8px;font-size:13px;background:transparent;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--hero);color:var(--on-hero);font-weight:600}
 #sum .chart{padding:14px 14px 8px}#sum .ch{margin-bottom:14px}#sum .kst{margin:0 0 16px}#sum .kgr{gap:30px}#sum .kgr small{margin-bottom:4px}
 .today.tc{background:var(--card)!important;border:1px solid var(--line)!important}
 .yr b,.race .big{background:none!important;-webkit-text-fill-color:currentColor;color:var(--ink)!important}
@@ -426,13 +426,14 @@ function targetsFor(days){
     {n:'Easy and strength',s:'',d:ez.length+' easy · '+sg.length+' strength'+(G?' · '+km.toFixed(1)+' km run':'')}];
   return T;
 }
-let calScrolled=false;
+let calScrolled=false,showPast=false;
 function renderWeek(){
   const today=ymd(new Date()),P=plan();
   if(!PLAN){$('days').innerHTML='<p class="muted">Henter planen…</p>';return}
   const keep=$('screen').scrollTop;
   const DS=['Man','Tir','Ons','Tor','Fre','Lør','Søn'];
-  $('days').innerHTML=PLAN.weeks.map(w=>{
+  const pastW=PLAN.weeks.filter(w=>ymd(addDays(parse(w.start),6))<today);
+  $('days').innerHTML=(pastW.length?`<button class="pastbtn" id="pastBtn">${showPast?'Skjul tidligere uker':'Vis tidligere uker ('+pastW.length+')'}</button>`:'')+PLAN.weeks.filter(w=>showPast||!pastW.includes(w)).map(w=>{
     const ws=parse(w.start),days=[...Array(7)].map((_,i)=>ymd(addDays(ws,i))),cur=days.includes(today);
     return `<div class="wkgap${cur?' cur':''}" id="wk-${w.n}"></div>`+days.map((d,i)=>{
     const list=onDay(P,d),x=parse(d);
@@ -442,7 +443,8 @@ function renderWeek(){
     ${done.map(a=>`<div class="ci run" data-run="${esc(a.id)}" role="button" tabindex="0"><span class="gd">✓</span><span class="nm">${esc(a.name)}</span><span class="du">${a.km?esc(a.km.toFixed(1))+' km':''}</span></div>`).join('')}
     ${!list.length&&!done.length?'<span class="dt">Hvile</span>':''}</div></div>`;
   }).join('')}).join('');
-  if(!$('vWeek').hidden){if(calScrolled)$('screen').scrollTop=keep;else toCurWeek()}
+  const pb=$('pastBtn');if(pb)pb.onclick=()=>{showPast=!showPast;calScrolled=true;renderWeek()};
+  if(!$('vWeek').hidden&&calScrolled)$('screen').scrollTop=keep;
 }
 function toCurWeek(){const c=document.querySelector('.cd.now')||document.querySelector('.wkgap.cur');if(c&&!$('vWeek').hidden){$('screen').scrollTop=c.offsetTop-$('screen').offsetTop-60;calScrolled=true}}
 
@@ -754,7 +756,7 @@ function route(){
   $('hSub').textContent=h==='s'?'':h==='g'?'Fra Garmin, oppdatert hver morgen':h==='a'?'26 uker til Nøsen Hundreds':'';
   $('screen').scrollTop=0;
   for(const id of h==='s'?['km','el']:h==='g'?['gkm','vo','st']:[]){const sc=$(id+'Scroll');if(sc&&sc.scrollLeft<4)sc.scrollLeft=sc.scrollWidth}
-  if(h==='w'){calScrolled=false;requestAnimationFrame(toCurWeek)}
+  if(h==='w'){calScrolled=false;if(showPast){showPast=false;renderWeek()}}
 }
 addEventListener('hashchange',route);
 $('prev').onclick=()=>{wk--;renderWeek()};$('next').onclick=()=>{wk++;renderWeek()};
@@ -864,7 +866,7 @@ $('fAct').addEventListener('submit',async e=>{
   $('dAct').close();
   try{await saveAct(a)}catch(err){showMsg('Could not save the activity.')}
 });
-$('planv').addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(!w)return;const n=PLAN.weeks.find(x=>x.start===w.dataset.wk)?.n;location.hash='#calendar';setTimeout(()=>{const el=$('wk-'+n);if(el){$('screen').scrollTop=el.offsetTop-$('screen').offsetTop-4;calScrolled=true}},60)});
+$('planv').addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(!w)return;const n=PLAN.weeks.find(x=>x.start===w.dataset.wk)?.n;location.hash='#calendar';setTimeout(()=>{if(!$('wk-'+n)){showPast=true;renderWeek()}const el=$('wk-'+n);if(el){$('screen').scrollTop=el.offsetTop-$('screen').offsetTop-4;calScrolled=true}},60)});
 if(0)$('nope').addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]');if(ed){openAct(acts.find(x=>x.id===ed.dataset.edit));return}
   const rm=e.target.closest('[data-rm]');
