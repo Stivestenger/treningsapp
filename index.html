@@ -186,6 +186,14 @@ svg{display:block;width:100%}
 .sumh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px}.sumh h3{font-size:22px}.sumh a{color:var(--ink);font-weight:600;text-decoration:none;font-size:15px}
 
 dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(375px,calc(100vw - 16px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.wr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;margin-top:12px;display:grid;gap:10px;cursor:pointer}
+.wr h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.wr h3 small{font-family:Barlow;font-size:13px;font-weight:500;color:var(--mute)}
+.wr .tag{font-family:Barlow;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:var(--hero);color:var(--on-hero);border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+.wr .st,#dWeek .st{display:flex;gap:22px}.wr .st b,#dWeek .st b{display:block;font-size:20px}.wr .st span,#dWeek .st span{font-size:12px;color:var(--mute)}
+.wr p{margin:0;line-height:1.4}.wr .more{color:var(--mute);font-size:13px;font-weight:600}
+#dWeek{background:#EEE8DC;border:1px solid #cbc1ad}#dWeek .rsheet{max-height:calc(100dvh - 40px);overflow:auto}
+.wsec{border-top:1px solid #cbc1ad;padding-top:10px}.wsec h4{margin:0 0 4px;font-size:15px}.wsec p{margin:0;line-height:1.45}
+.wold{display:flex;flex-wrap:wrap;gap:6px}.wold button{min-height:30px;padding:0 10px;border-radius:8px;font-size:13px;background:transparent;border:1px solid #cbc1ad;color:var(--ink)}.wold button[aria-pressed=true]{background:var(--hero);border-color:var(--hero)}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog form{padding:16px;display:grid;gap:12px}
 dialog h2{font-size:28px}
@@ -301,6 +309,11 @@ header h1:empty{display:none}header:has(h1:empty){padding-bottom:0}
   <div id="sAct"></div>
   <div id="sBody"></div>
   <div id="sFb"></div>
+</div></dialog>
+
+<dialog id="dWeek"><div class="rsheet">
+  <div class="rhead"><h2 id="wHead">Ukens refleksjon</h2><button id="wClose">Lukk</button></div>
+  <div id="wBody"></div>
 </div></dialog>
 
 <dialog id="dRun"><div class="rsheet">
@@ -502,6 +515,7 @@ function renderSummary(){
     ${watch.map(a=>`<div class="w" data-run="${esc(a.id)}" role="button" tabindex="0"><b>${esc(a.name)}</b><span>${a.km?esc(a.km.toFixed(1))+' km · ':''}${esc(hm(a.min||0))}</span><i>›</i></div>`).join('')}
     ${!todays.length&&!watch.length?`<p class="rest">${PLAN?'Hviledag.':'Henter planen…'}</p>`:''}
 </div>
+  ${reviewCard()}
   ${G?`<div class="yr"><div><b>${yRuns.length}</b><span>løpeturer i ${now.getFullYear()}</span></div><div><b>${Math.round(yRuns.reduce((n,x)=>n+(x.km||0),0)).toLocaleString('nb-NO')}<small> km</small></b><span>løpt i ${now.getFullYear()}</span></div></div>`:''}
   <div class="chart"><div class="ch"><h3>Per uke</h3><div class="seg" role="group" aria-label="Vis">${[['km','Distanse'],['el','Stigning'],['vo','VO2']].map(([k,l])=>`<button type="button" data-sumk="${k}" aria-pressed="${SUMK===k}">${l}</button>`).join('')}</div></div>
     ${G?'':'<p>Venter på Garmin-data</p>'}
@@ -509,6 +523,23 @@ function renderSummary(){
   </div>`;
   for(const id of ['km']){const sc=$(id+'Scroll'),keep=keeps[id];if(sc){sc.dataset.n=nW;const go=()=>{sc.scrollLeft=keep&&!keep.end?keep.l:sc.scrollWidth};go();requestAnimationFrame(go)}}
 }
+
+/* ---------- weekly review (coach writes PLAN.reviews via setPlan) ---------- */
+const REVIEW_DEMO=[];
+let wrSel=0;
+function reviews(){const r=Array.isArray(PLAN?.reviews)&&PLAN.reviews.length?PLAN.reviews:REVIEW_DEMO;return r.slice().sort((a,b)=>a.start<b.start?1:-1)}
+const nb=(v,d=0)=>Number(v).toLocaleString('nb-NO',{maximumFractionDigits:d,minimumFractionDigits:d});
+function wrStats(r){const s=r.stats;if(!s)return '';return `<div class="st"><div><b>${esc(s.done??'–')}${s.planned?'<small style="font-size:13px;color:var(--mute)"> / '+esc(s.planned)+'</small>':''}</b><span>økter</span></div><div><b>${s.km!=null?esc(nb(s.km,1)):'–'}<small style="font-size:13px;color:var(--mute)"> km</small></b><span>${s.planKm?'mål '+esc(nb(s.planKm))+' km':'løpt'}</span></div><div><b>${s.el!=null?esc(nb(s.el)):'–'}<small style="font-size:13px;color:var(--mute)"> m</small></b><span>stigning</span></div></div>`}
+function reviewCard(){const r=reviews()[0];if(!r)return '';
+  return `<div class="wr" id="wrCard" role="button" tabindex="0"><h3><span>${r.form?'Formsjekk':'Ukens refleksjon'}${r.example?'<span class="tag">Eksempel</span>':''}</span><small>${esc(r.title||'')}</small></h3>${wrStats(r)}<p style="font-weight:600">${esc(r.lead||'')}</p><p class="muted" style="font-size:14px">${esc((r.sec?.[0]?.t||'').split('. ')[0])}.</p><span class="more">Les hele ›</span></div>`}
+function openReview(i){const R=reviews();wrSel=Math.max(0,Math.min(i,R.length-1));const r=R[wrSel];$('wHead').textContent=r.form?'Formsjekk':'Ukens refleksjon';
+  $('wBody').innerHTML=`<div class="dt">${esc(r.title||'')}${r.example?' · <b>Eksempel</b>':''}</div>${wrStats(r)}<p style="margin:0;font-weight:600;line-height:1.4">${esc(r.lead||'')}</p>
+  ${(r.sec||[]).map(x=>`<div class="wsec"><h4>${esc(x.h)}</h4><p>${esc(x.t)}</p></div>`).join('')}
+  ${R.length>1?`<div class="wsec"><h4>Tidligere uker</h4><div class="wold">${R.map((x,j)=>`<button type="button" data-wi="${j}" aria-pressed="${j===wrSel}">${esc((x.title||'').split(' · ')[0])}</button>`).join('')}</div></div>`:''}`;
+  if(!$('dWeek').open)$('dWeek').showModal()}
+$('wBody').addEventListener('click',e=>{const b=e.target.closest('[data-wi]');if(b)openReview(+b.dataset.wi)});
+$('wClose').onclick=()=>$('dWeek').close();
+$('sum').addEventListener('click',e=>{if(e.target.closest('#wrCard'))openReview(0)});
 
 /* ---------- Garmin ---------- */
 function renderGarmin(){
