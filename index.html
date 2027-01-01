@@ -205,8 +205,8 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(375px
 #splash{position:fixed;inset:0;z-index:100;background:#B7C4A8;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
 #splash svg{width:150px;height:177px;overflow:visible}
-#splash .mt{fill:#F2A33A;fill-opacity:0;stroke:#2D2F33;stroke-width:1.1;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:mtDraw 1.5s ease-in-out .2s forwards,mtFill .7s ease-out 1.6s forwards}
-#splash g{transform-origin:12px 20px;animation:mtRise .7s cubic-bezier(.3,1.5,.6,1) 1.7s both}
+#splash .mt{fill:#F2A33A;fill-opacity:0;stroke:#2D2F33;stroke-width:1.1;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:mtDraw 2.1s ease-in-out .2s forwards,mtFill .8s ease-out 2.2s forwards}
+#splash g{transform-origin:12px 20px;animation:mtRise .8s cubic-bezier(.3,1.5,.6,1) 2.4s both}
 #splash .tw{font-family:"TrenDirt","Barlow Condensed",sans-serif;font-size:6.6px;fill:#2D2F33}
 @keyframes mtDraw{to{stroke-dashoffset:0}}@keyframes mtFill{to{fill-opacity:1}}@keyframes mtRise{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){#splash .mt{animation:none;stroke-dashoffset:0;fill-opacity:1}#splash g{animation:none}}
@@ -274,7 +274,7 @@ header h1:empty{display:none}header:has(h1:empty){padding-bottom:0}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="3 6 18 21.2"><g><path class="mt" pathLength="100" d="M4 20 10 8 14 15 17 11 21 20Z"/><clipPath id="twc"><rect x="3.5" y="19" width="0" height="9"><animate attributeName="width" from="0" to="18" begin="0.35s" dur="1.5s" fill="freeze"/></rect></clipPath><text class="tw" clip-path="url(#twc)" x="4" y="26.3" textLength="17" lengthAdjust="spacingAndGlyphs">TREN</text></g></svg></div>
+<div id="splash" aria-hidden="true"><svg viewBox="3 6 18 21.2"><g><path class="mt" pathLength="100" d="M4 20 10 8 14 15 17 11 21 20Z"/><clipPath id="twc"><rect x="3.5" y="19" width="0" height="9"><animate attributeName="width" from="0" to="18" begin="0.35s" dur="2.1s" fill="freeze"/></rect></clipPath><text class="tw" clip-path="url(#twc)" x="4" y="26.3" textLength="17" lengthAdjust="spacingAndGlyphs">TRN</text></g></svg></div>
 <div class="device">
 <div class="island"></div>
 <div class="screen" id="screen">
@@ -1016,8 +1016,8 @@ if($('signOut'))$('signOut').onclick=()=>sb.auth.signOut();
 
 /* ---------- intro splash ---------- */
 const SPLASH_T0=Date.now();let splashGone=false;
-function hideSplash(){if(splashGone)return;splashGone=true;const el=document.getElementById('splash');if(!el)return;setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),500)},Math.max(0,3000-(Date.now()-SPLASH_T0)))}
-setTimeout(hideSplash,5500);
+function hideSplash(){if(splashGone)return;splashGone=true;const el=document.getElementById('splash');if(!el)return;setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),500)},Math.max(0,4000-(Date.now()-SPLASH_T0)))}
+setTimeout(hideSplash,6500);
 sb.auth.onAuthStateChange((ev,session)=>{
   const was=authed;authed=!!session;route();hideSplash();
   if(authed&&!was){$('lPass').value='';loadAll()}
