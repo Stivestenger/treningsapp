@@ -205,12 +205,12 @@ dialog{border:1px solid var(--line);border-radius:18px;padding:0;width:min(375px
 #splash .cpy{position:absolute;bottom:calc(28px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:12px;letter-spacing:.04em;color:#4a4d50;opacity:0;animation:trIn2 .8s ease-out 1s forwards}@keyframes trIn2{to{opacity:.85}}
 #splash{position:fixed;inset:0;z-index:100;background:#B7C4A8;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
-#splash svg{width:150px;height:177px;overflow:visible}#splash svg{transform:translateY(-62px)}
+#splash svg{width:150px;height:177px;overflow:visible}#splash .lg{position:relative;width:150px;height:177px;transform:translateY(-62px)}#splash .lg svg{position:absolute;left:0;top:0;transform:none}#splash .twd{position:absolute;inset:0;-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);animation:twClip 2.1s linear .35s forwards}@keyframes twClip{to{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0)}}
 #splash .mt{fill:#F2A33A;fill-opacity:0;stroke:#2D2F33;stroke-width:.55;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:mtDraw 2.1s ease-in-out .2s forwards,mtFill .8s ease-out 2.2s forwards}
 #splash g{transform-origin:12px 20px;animation:mtRise .8s cubic-bezier(.3,1.5,.6,1) 2.4s both}
 #splash .tw{font-family:"TrenDirt","Barlow Condensed",sans-serif;font-size:6.6px;fill:#2D2F33}#splash .tw{opacity:0;animation:twOn .01s linear .35s forwards}@keyframes twOn{to{opacity:1}}#splash .twr{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0);animation:twWipe 2.1s linear .35s forwards}@keyframes twWipe{to{transform:scaleX(1)}}
 @keyframes mtDraw{to{stroke-dashoffset:0}}@keyframes mtFill{to{fill-opacity:1}}@keyframes mtRise{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){#splash .mt{animation:none;stroke-dashoffset:0;fill-opacity:1}#splash g{animation:none}#splash .tw{animation:none;opacity:1}#splash .twr{animation:none;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .mt{animation:none;stroke-dashoffset:0;fill-opacity:1}#splash g{animation:none}#splash .tw{animation:none;opacity:1}#splash .twd{animation:none;-webkit-clip-path:none;clip-path:none}}
 dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog form{padding:16px;display:grid;gap:12px}
 dialog h2{font-size:28px}
@@ -275,7 +275,7 @@ header h1:empty{display:none}header:has(h1:empty){padding-bottom:0}header{positi
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><svg viewBox="3 6 18 21.2"><g><path class="mt" pathLength="100" d="M7 14 10 8 14 15 17 11 21 20H4Z"/><clipPath id="twc"><rect class="twr" x="3.5" y="19" width="18" height="9"/></clipPath><text class="tw" clip-path="url(#twc)" x="4" y="26.3" textLength="17" lengthAdjust="spacingAndGlyphs">TRN</text></g></svg><small class="cpy">© 2027 TRN</small></div>
+<div id="splash" aria-hidden="true"><div class="lg"><svg viewBox="3 6 18 21.2"><g><path class="mt" pathLength="100" d="M7 14 10 8 14 15 17 11 21 20H4Z"/></g></svg><div class="twd"><svg viewBox="3 6 18 21.2"><g><text class="tw" x="4" y="26.3" textLength="17" lengthAdjust="spacingAndGlyphs">TRN</text></g></svg></div></div><small class="cpy">© 2027 TRN</small></div>
 <div class="device">
 <div class="island"></div>
 <div class="screen" id="screen">
